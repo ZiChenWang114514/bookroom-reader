@@ -156,7 +156,7 @@
     byId('annotation-context').textContent = displayQuote(anchor.quote || quoteFor(anchor)) || '当前段落';
     byId('annotation-note').value = existing?.note || '';
     byId('annotation-delete').hidden = !existing;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) openReadingDialog(dialog);
     byId('annotation-note').focus();
   };
   const drawAnnotations = () => {
@@ -264,7 +264,7 @@
   byId('annotations-button').addEventListener('click', () => {
     hideSelectionButton();
     drawAnnotations();
-    byId('annotations-dialog').showModal();
+    openReadingDialog(byId('annotations-dialog'));
   });
   byId('note-current-paragraph').addEventListener('click', () => openEditor(currentParagraphAnchor()));
   byId('annotation-save').addEventListener('click', saveEditor);

@@ -236,7 +236,18 @@ function closePanels() {
   document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
 }
 
+function openReadingDialog(dialog) {
+  if (state.reading && !state.panelPosition) {
+    // Focusing a sticky toolbar button can scroll the document before the
+    // dialog opens. Keep the last reading anchor across nested panels.
+    clearTimeout(scrollTimer);
+    state.panelPosition = progress;
+  }
+  dialog.showModal();
+}
+
 function capture() {
+  if (state.panelPosition) return state.panelPosition;
   if (!state.reading || state.restoring) return progress;
   const children = byId('reading-content').children;
   const top = readingTop();
@@ -262,7 +273,7 @@ function readingTop() {
 }
 
 function persistPosition() {
-  if (!state.reading || state.restoring) return;
+  if (!state.reading || state.restoring || state.panelPosition) return;
   // Restoring the same paragraph on a different screen can clamp or round the
   // pixel offset. The resulting scroll event is not a new reading position.
   if (window.scrollY === lastPositionScrollY) return;
@@ -293,6 +304,7 @@ function place(pos) {
 
 function jump(index, paragraph = -1, fraction = 0, end = false, recordPosition = true) {
   if (!state.book?.chapters[index]) return;
+  state.panelPosition = null;
   state.deferredPosition = null;
   clearTimeout(scrollTimer);
   const version = ++renderVersion;
@@ -351,6 +363,7 @@ function resume() {
 
 function shelf() {
   persistPosition();
+  state.panelPosition = null;
   ++renderVersion;
   state.restoring = false;
   state.reading = false;
@@ -385,7 +398,7 @@ function showPanel(id) {
   const panel = byId(id);
   if (id === 'bookmarks-dialog') drawBookmarks();
   if (id === 'find-dialog') drawSearch();
-  panel.showModal();
+  openReadingDialog(panel);
   if (id === 'toc-dialog') {
     const active = byId('mobile-chapter-list').querySelector('[aria-current]');
     active?.focus({ preventScroll: true });
@@ -554,7 +567,15 @@ function resumeDeferred() {
     jump(pos.chapter, pos.paragraph, pos.fraction, pos.end, false);
   }
 }
-document.addEventListener('close', () => requestAnimationFrame(resumeDeferred), true);
+document.addEventListener('close', () => requestAnimationFrame(() => {
+  if (document.querySelector('dialog[open]')) return;
+  if (state.panelPosition) {
+    place(state.panelPosition);
+    lastPositionScrollY = window.scrollY;
+    state.panelPosition = null;
+  }
+  resumeDeferred();
+}), true);
 document.addEventListener('selectionchange', resumeDeferred);
 byId('sync-state').addEventListener('click', () => BookSync.sync());
 
