@@ -9,6 +9,7 @@ let progress = { chapter: 0, paragraph: -1, fraction: 0 };
 let scrollTimer;
 let noticeTimer;
 let renderVersion = 0;
+let lastPositionScrollY = null;
 
 function announce(message) {
   const box = byId('notice');
@@ -262,6 +263,10 @@ function readingTop() {
 
 function persistPosition() {
   if (!state.reading || state.restoring) return;
+  // Restoring the same paragraph on a different screen can clamp or round the
+  // pixel offset. The resulting scroll event is not a new reading position.
+  if (window.scrollY === lastPositionScrollY) return;
+  lastPositionScrollY = window.scrollY;
   const captured = capture();
   if (captured.chapter === progress.chapter && captured.paragraph === progress.paragraph &&
       Math.abs(captured.fraction - progress.fraction) < 0.012 && !!captured.end === !!progress.end) return;
@@ -319,8 +324,10 @@ function jump(index, paragraph = -1, fraction = 0, end = false, recordPosition =
   byId('next-chapter').disabled = index === state.book.chapters.length - 1;
   progress = { chapter: index, paragraph, fraction, end };
   paintProgress();
-  save('position/' + state.key, progress);
-  if (recordPosition) storePosition(progress);
+  if (recordPosition) {
+    save('position/' + state.key, progress);
+    storePosition(progress);
+  }
   byId('content-heading').focus({ preventScroll: true });
   requestAnimationFrame(() => {
     if (version !== renderVersion) return;
@@ -332,13 +339,14 @@ function jump(index, paragraph = -1, fraction = 0, end = false, recordPosition =
       const row = selected.getBoundingClientRect();
       if (row.top < bounds.top || row.bottom > bounds.bottom) scroller.scrollTop += row.top - bounds.top - bounds.height / 3;
     }
+    lastPositionScrollY = window.scrollY;
     state.restoring = false;
   });
 }
 
 function resume() {
   if (!state.book) { byId('book-file').click(); return; }
-  jump(progress.chapter, progress.paragraph, progress.fraction, progress.end);
+  jump(progress.chapter, progress.paragraph, progress.fraction, progress.end, false);
 }
 
 function shelf() {
