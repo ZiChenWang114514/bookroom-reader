@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="referrer" content="no-referrer">
+  <meta name="bookroom-sync" content="">
+  <title>经营未来 阅读室</title>
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="annotations.css">
+  <script src="sync.js" defer></script>
+  <script src="reader.js" defer></script>
+  <script src="annotations.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#reading-content">跳到正文</a>
+  <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+  <main id="library-view" class="library" aria-labelledby="library-heading">
+    <header class="library-header">
+      <span class="wordmark" aria-label="经营未来 阅读室">阅</span>
+      <p class="library-label">私人阅读室</p>
+      <button id="import-book" class="text-button" type="button">导入书稿</button>
+      <input id="book-file" type="file" accept=".json,.txt,application/json,text/plain" hidden>
+    </header>
+
+    <section class="library-lead">
+      <h1 id="library-heading">我的书架</h1>
+      <p>保存阅读位置、书签和个人阅读设置。</p>
+    </section>
+
+    <section class="book-shelf" aria-label="书架">
+      <article class="book-card">
+        <div class="book-cover" aria-hidden="true">
+          <span class="cover-line line-one"></span><span class="cover-line line-two"></span>
+          <span class="cover-line line-three"></span><span class="cover-line line-four"></span>
+          <div class="cover-type"><span>经营</span><strong>未来</strong></div>
+          <small>李明博</small>
+        </div>
+        <div class="book-details">
+          <h2 id="book-title">经营未来</h2>
+          <p id="book-author" class="author">李明博</p>
+          <p id="book-meta" class="book-meta">用个人阅读链接打开，或导入本地 JSON、TXT 书稿。</p>
+          <p id="book-progress" class="book-progress"></p>
+          <div class="book-actions">
+            <button id="open-reader" class="primary-button" type="button">开始阅读</button>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <main id="reader-view" class="reader" hidden aria-labelledby="reader-title">
+    <header class="reader-header">
+      <button id="back-library" class="toolbar-label" type="button" aria-label="回到书架">‹ 书架</button>
+      <div class="reader-identity"><p id="reader-author">李明博</p><h1 id="reader-title">经营未来</h1></div>
+      <div class="reader-tools" aria-label="阅读工具">
+        <button id="find-button" class="toolbar-label" type="button" aria-label="查找正文">查找</button>
+        <button id="annotations-button" class="toolbar-label" type="button" aria-label="查看笔记与划线">笔记</button>
+        <button id="bookmark-button" class="toolbar-label" type="button" aria-label="查看书签">书签</button>
+        <button id="settings-button" class="toolbar-label" type="button" aria-label="排版设置">排版</button>
+      </div>
+    </header>
+
+    <div class="reading-layout">
+      <aside class="chapter-sidebar" aria-label="章节目录">
+        <div class="sidebar-heading"><span>目录</span><span id="sidebar-progress">0%</span></div>
+        <nav aria-label="章节目录列表"><ol id="chapter-list"></ol></nav>
+      </aside>
+
+      <section class="reading-paper" aria-labelledby="content-heading">
+        <button id="toc-button" class="section-button" type="button">目录</button>
+        <div class="chapter-heading">
+          <p id="chapter-index" class="eyebrow">1 / 1</p>
+          <h2 id="content-heading" tabindex="-1">开始阅读</h2>
+        </div>
+        <article id="reading-content" tabindex="-1">
+          <p>书稿加载后会显示在这里。</p>
+        </article>
+        <nav class="chapter-controls" aria-label="章节翻页">
+          <button id="prev-chapter" class="chapter-button" type="button">上一章</button>
+          <button id="next-chapter" class="chapter-button" type="button">下一章</button>
+        </nav>
+      </section>
+    </div>
+
+    <footer class="reader-footer">
+      <button id="mobile-toc-button" class="footer-tool mobile-only" type="button">目录</button>
+      <label class="progress-wrap" for="reading-progress"><span id="progress-label">0%</span><progress id="reading-progress" value="0" max="100">0%</progress></label>
+      <button id="sync-state" type="button" class="toolbar-label" title="立即同步阅读记录" disabled>本机保存</button>
+    </footer>
+  </main>
+
+  <dialog id="toc-dialog" class="panel-dialog" aria-labelledby="toc-dialog-title" closedby="any">
+    <header class="dialog-header"><h2 id="toc-dialog-title">目录</h2><form method="dialog"><button class="icon-button close-button" aria-label="关闭目录">×</button></form></header>
+    <nav aria-label="章节目录列表"><ol id="mobile-chapter-list"></ol></nav>
+  </dialog>
+
+  <dialog id="settings-dialog" class="panel-dialog settings-dialog" aria-labelledby="settings-dialog-title" closedby="any">
+    <header class="dialog-header"><h2 id="settings-dialog-title">阅读设置</h2><form method="dialog"><button class="icon-button close-button" aria-label="关闭阅读设置">×</button></form></header>
+    <div class="setting-row"><label for="font-size">字号</label><output id="font-value" for="font-size">20 px</output></div>
+    <input id="font-size" type="range" min="16" max="28" value="20" step="1">
+    <div class="setting-row"><label for="line-height">行距</label><output id="line-value" for="line-height">1.9</output></div>
+    <input id="line-height" type="range" min="1.5" max="2.4" value="1.9" step="0.1">
+    <fieldset class="theme-picker"><legend>纸面</legend>
+      <button id="theme-light" data-theme="light" class="theme-choice" type="button" aria-pressed="true"><span></span>白色</button>
+      <button id="theme-paper" data-theme="paper" class="theme-choice" type="button"><span></span>纸色</button>
+      <button id="theme-night" data-theme="night" class="theme-choice" type="button"><span></span>夜间</button>
+    </fieldset>
+  </dialog>
+
+  <dialog id="find-dialog" class="panel-dialog" aria-labelledby="find-dialog-title" closedby="any">
+    <header class="dialog-header"><h2 id="find-dialog-title">查找正文</h2><form method="dialog"><button class="icon-button close-button" aria-label="关闭查找">×</button></form></header>
+    <label class="search-field" for="find-input"><span class="visually-hidden">输入关键词</span><input id="find-input" type="search" placeholder="输入关键词" autocomplete="off" autofocus></label>
+    <ul id="find-results" class="find-results" aria-live="polite"></ul>
+  </dialog>
+
+  <dialog id="bookmarks-dialog" class="panel-dialog" aria-labelledby="bookmarks-dialog-title" closedby="any">
+    <header class="dialog-header"><h2 id="bookmarks-dialog-title">书签</h2><form method="dialog"><button class="icon-button close-button" aria-label="关闭书签">×</button></form></header>
+    <button id="add-bookmark" class="primary-button bookmark-add" type="button">添加当前位置</button>
+    <ul id="bookmarks-list" class="bookmarks-list"></ul>
+  </dialog>
+
+  <button id="selection-annotate" class="selection-annotate" type="button" hidden aria-label="为所选文字添加笔记">添加笔记</button>
+
+  <dialog id="annotations-dialog" class="panel-dialog annotations-dialog" aria-labelledby="annotations-dialog-title" closedby="any">
+    <header class="dialog-header"><h2 id="annotations-dialog-title">笔记与划线</h2><form method="dialog"><button class="icon-button close-button" aria-label="关闭笔记与划线">×</button></form></header>
+    <button id="note-current-paragraph" class="annotation-current" type="button">为当前段落添加附注</button>
+    <ul id="annotations-list" class="annotations-list" aria-live="polite"></ul>
+  </dialog>
+
+  <dialog id="annotation-editor-dialog" class="panel-dialog annotation-editor" aria-labelledby="annotation-editor-title" closedby="none">
+    <header class="dialog-header"><h2 id="annotation-editor-title">添加笔记</h2><form method="dialog"><button class="icon-button close-button" aria-label="取消编辑笔记">×</button></form></header>
+    <p id="annotation-context" class="annotation-context"></p>
+    <label class="annotation-note-label" for="annotation-note">附注<span>可留空</span></label>
+    <textarea id="annotation-note" rows="5" maxlength="2000" placeholder="写下你的想法"></textarea>
+    <div class="annotation-editor-actions">
+      <button id="annotation-delete" class="annotation-delete" type="button" hidden>删除</button>
+      <button id="annotation-save" class="primary-button" type="button">保存</button>
+    </div>
+  </dialog>
+</body>
+</html>
